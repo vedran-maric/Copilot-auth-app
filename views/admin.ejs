@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administracija - Auth App</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="navbar">
+            <h1>Auth App - Administracija</h1>
+            <div class="nav-links">
+                <a href="/profile" class="btn btn-small">Profil</a>
+                <a href="/logout" class="btn btn-small btn-danger">Odjava</a>
+            </div>
+        </div>
+
+        <div class="admin-box">
+            <h2>Upravljanje korisnicima</h2>
+            
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Email</th>
+                        <th>Korisničko ime</th>
+                        <th>Ime i prezime</th>
+                        <th>Uloga</th>
+                        <th>Član od</th>
+                        <th>Akcije</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% users.forEach(user => { %>
+                        <tr>
+                            <td><%= user.id %></td>
+                            <td><%= user.email %></td>
+                            <td><%= user.username %></td>
+                            <td><%= user.first_name %> <%= user.last_name %></td>
+                            <td>
+                                <% if (user.is_admin) { %>
+                                    <span class="badge badge-admin">Administrator</span>
+                                <% } else { %>
+                                    <span class="badge badge-user">Korisnik</span>
+                                <% } %>
+                            </td>
+                            <td><%= new Date(user.created_at).toLocaleDateString('hr-HR') %></td>
+                            <td>
+                                <button class="btn btn-small btn-warning" onclick="toggleAdmin(<%= user.id %>)">
+                                    <% if (user.is_admin) { %>Ukloni admin<% } else { %>Učini admin<% } %>
+                                </button>
+                                <% if (user.id != '<%= session.userId %>') { %>
+                                    <button class="btn btn-small btn-danger" onclick="deleteUser(<%= user.id %>)">Obriši</button>
+                                <% } %>
+                            </td>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+
+            <div id="message"></div>
+        </div>
+    </div>
+
+    <script>
+        async function toggleAdmin(userId) {
+            if (!confirm('Jeste li sigurni?')) return;
+            
+            try {
+                const response = await fetch(`/admin/toggle-admin/${userId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                if (response.ok) {
+                    location.reload();
+                } else {
+                    showMessage('Greška pri ažuriranju', 'error');
+                }
+            } catch (error) {
+                showMessage('Greška pri slanju', 'error');
+            }
+        }
+
+        async function deleteUser(userId) {
+            if (!confirm('Jeste li sigurni da želite obrisati korisnika?')) return;
+            
+            try {
+                const response = await fetch(`/admin/delete/${userId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                if (response.ok) {
+                    location.reload();
+                } else {
+                    showMessage('Greška pri brisanju', 'error');
+                }
+            } catch (error) {
+                showMessage('Greška pri slanju', 'error');
+            }
+        }
+
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+        }
+    </script>
+</body>
+</html>

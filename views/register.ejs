@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registracija - Auth App</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="auth-box">
+            <h1>Registracija</h1>
+            
+            <% if (error && error.includes('Uspješna')) { %>
+                <div class="alert alert-success"><%= error %></div>
+            <% } else if (error) { %>
+                <div class="alert alert-error"><%= error %></div>
+            <% } %>
+
+            <form method="POST" action="/register" class="form-group">
+                <div class="form-field">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="username">Korisničko ime:</label>
+                    <input type="text" id="username" name="username" required>
+                    <small>Najmanje 3 karaktera, samo slova, brojeve ili _</small>
+                </div>
+
+                <div class="form-field">
+                    <label for="firstName">Ime:</label>
+                    <input type="text" id="firstName" name="firstName" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="lastName">Prezime:</label>
+                    <input type="text" id="lastName" name="lastName" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="password">Lozinka:</label>
+                    <input type="password" id="password" name="password" required>
+                    <small>Najmanje 6 karaktera</small>
+                </div>
+
+                <div class="form-field">
+                    <label for="passwordConfirm">Potvrdite lozinku:</label>
+                    <input type="password" id="passwordConfirm" name="passwordConfirm" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Registrirajte se</button>
+            </form>
+
+            <p class="text-center">
+                Već imate račun? <a href="/login" class="link">Prijavite se</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

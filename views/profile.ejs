@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil - Auth App</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="navbar">
+            <h1>Auth App</h1>
+            <div class="nav-links">
+                <% if (user.is_admin) { %>
+                    <a href="/admin" class="btn btn-small">Administracija</a>
+                <% } %>
+                <a href="/logout" class="btn btn-small btn-danger">Odjava</a>
+            </div>
+        </div>
+
+        <div class="profile-box">
+            <h2>Vaš profil</h2>
+            
+            <div class="profile-info">
+                <div class="info-row">
+                    <strong>Email:</strong> <%= user.email %>
+                </div>
+                <div class="info-row">
+                    <strong>Korisničko ime:</strong> <%= user.username %>
+                </div>
+                <div class="info-row">
+                    <strong>Ime:</strong> <%= user.first_name %>
+                </div>
+                <div class="info-row">
+                    <strong>Prezime:</strong> <%= user.last_name %>
+                </div>
+                <div class="info-row">
+                    <strong>Uloga:</strong> 
+                    <% if (user.is_admin) { %>
+                        <span class="badge badge-admin">Administrator</span>
+                    <% } else { %>
+                        <span class="badge badge-user">Korisnik</span>
+                    <% } %>
+                </div>
+                <div class="info-row">
+                    <strong>Član od:</strong> <%= new Date(user.created_at).toLocaleDateString('hr-HR') %>
+                </div>
+            </div>
+
+            <div class="edit-section">
+                <h3>Ažurirajte vaše podatke</h3>
+                <form id="profileForm" class="form-group">
+                    <div class="form-field">
+                        <label for="firstName">Ime:</label>
+                        <input type="text" id="firstName" name="firstName" value="<%= user.first_name %>" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="lastName">Prezime:</label>
+                        <input type="text" id="lastName" name="lastName" value="<%= user.last_name %>" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Spremi promjene</button>
+                </form>
+                <div id="message"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const firstName = document.getElementById('firstName').value;
+            const lastName = document.getElementById('lastName').value;
+            const messageDiv = document.getElementById('message');
+            
+            try {
+                const response = await fetch('/profile/update', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ firstName, lastName })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    messageDiv.innerHTML = '<div class="alert alert-success">' + data.message + '</div>';
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    messageDiv.innerHTML = '<div class="alert alert-error">' + data.error + '</div>';
+                }
+            } catch (error) {
+                messageDiv.innerHTML = '<div class="alert alert-error">Greška pri slanju</div>';
+            }
+        });
+    </script>
+</body>
+</html>
